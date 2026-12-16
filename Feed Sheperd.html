@@ -227,7 +227,8 @@ const spot=()=>{for(;;){const x=rA()*1.8-.9,y=rA()*186-98;if(Math.hypot(x,(y+10)
 const NAC=36,fresh=()=>({v:1,w:W0,peak:W0,cash:14,full:0,foods:[],acne:Array.from({length:NAC},spot),hair:'long',ownH:['long'],beard:'fuzz',ownB:['fuzz'],chisel:0,hits:0,clean:12,decor:[],shirt:{i:0,fit:W0,max:190,rip:false},rips:0,sets:0,gym:1,mile:0,tut:0,last:1,ate:0,time:0,won:false,mute:false,vol:.8,calmcam:false,hidetv:false,noprank:false,inf:false,codes:[],rich:false,xg:0,xe:0,xs:0,seen:0,slim:0,strap:0,gumT:0,stink:35,shw:0,home:0,gear:[],cardio:1,store:0,runT:0,star:0,planes:0,fleet:[],log:{},arc:0,perks:[],offer:null,shots:0,bonks:0,wins:0,fin:false});
 let G=fresh();
 const KEY='feed-sheperd-1';
-function save(){if(prac)return;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
+const SCENE=location.search=='?scene';
+function save(){if(prac||SCENE)return;try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 const snap=()=>({...G,foods:foods.map(f=>({k:f.k,left:f.left})).concat(queue.map(q=>({k:q.k,left:FOOD[q.k].b})))});
 let foods=[],queue=[],parts=[],pops=[];
 
@@ -266,7 +267,7 @@ let W=0,H=0,S=1,D=1,half=450,top_=0,room=null;
 /* resolution drops a step when frames run long, and goes back if that did not help */
 let Q=1;try{Q=cl((+localStorage.getItem('feed-sheperd-q')||1)*1.2,.4,1)}catch(e){}
 const GOV={n:0,t:0,was:0,off:false,wait:30};
-function govern(ms){if(GOV.off||ms>250)return;if(GOV.wait-->0)return;GOV.t+=ms;if(++GOV.n<45)return;const a=GOV.t/GOV.n;GOV.n=GOV.t=0;if(GOV.was){if(a>GOV.was*.94){Q=GOV.q;GOV.off=true;GOV.was=0;size();return}GOV.was=0}if(a>20.5&&D>.8){GOV.q=Q;GOV.was=a;Q*=a>33?.68:.82;GOV.wait=12;size();try{localStorage.setItem('feed-sheperd-q',Q.toFixed(2))}catch(e){}}}
+function govern(ms){if(GOV.off||ms>250)return;if(GOV.wait-->0)return;GOV.t+=ms;if(++GOV.n<45)return;const a=GOV.t/GOV.n;GOV.n=GOV.t=0;if(GOV.was){if(a>GOV.was*.94){Q=GOV.q;GOV.off=true;GOV.was=0;size();return}GOV.was=0}if(a>20.5&&D>.8){GOV.q=Q;GOV.was=a;Q*=a>33?.68:.82;GOV.wait=12;size();if(!SCENE)try{localStorage.setItem('feed-sheperd-q',Q.toFixed(2))}catch(e){}}}
 function size(){W=innerWidth;H=innerHeight;D=Math.max(.75,Math.min(devicePixelRatio||1,2,Math.sqrt(3e6/Math.max(1,W*H)))*Q);cv.width=W*D;cv.height=H*D;S=Math.min(H/900,W/900);half=W/2/S;top_=900-H/S;room=null;place()}
 const toW=(x,y)=>[(x-W/2)/S,900-(H-y)/S];
 function place(){const h=$('#hud').getBoundingClientRect().bottom,t=$('#tut');t.style.top=h+10+'px';$('#live').style.top=(W>640?h+10:t.offsetTop+t.offsetHeight+14)+'px';$('#os').style.top=(t.hidden?h+10:t.offsetTop+t.offsetHeight+12)+'px'}
@@ -1348,7 +1349,11 @@ function loop(n){if(run&&!lift&&!boom&&!document.hidden)govern(n-last);const dt=
  if(run&&$('#end').hidden&&$('#perk').hidden&&$('#intro').hidden&&$('#set').hidden){tick(dt*slow);acc+=dt;sv+=dt;if(acc>.12){acc=0;hud();afford();mark()}if(sv>5){sv=0;save()}draw();if(!$('#os').hidden&&app=='mog'){drawFace();const j=$('#jm i');if(j)j.style.left=mpos()*100+'%';const k=$('#mw i');if(k){if(mew>=0)mew=Math.min(1,mew+dt/1.7);k.style.left=Math.max(0,mew)*100+'%'}}if(lift&&lift.ph=='lift')$('#gm').lastElementChild.style.left=(lift.kind=='run'?lift.pace:lpos())*100+'%'}if(prac||dim>.01)spotDraw();if((!$('#intro').hidden||!$('#set').hidden)&&(!drawn||!room)){drawn=true;draw()}requestAnimationFrame(loop)}
 addEventListener('resize',size);new ResizeObserver(place).observe($('#hud'));document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 const boot=d=>{let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}start(s||{});intro();requestAnimationFrame(loop)};
-boot();document.fonts?.ready.then(()=>{room=null;place()});
+// ?scene: the arcade homepage shows the penthouse as a live backdrop, with no controls, sound or saving
+const sceneRun=()=>{document.head.insertAdjacentHTML('beforeend','<style>body>:not(#c){visibility:hidden!important;pointer-events:none!important}body>:not(#c) *{visibility:hidden!important}html,body{background:#0d0d0f}</style>');
+ start({v:1,seen:1,tut:STEPS.length,mute:true,hidetv:true,noprank:true,home:5,hair:'buzz',beard:'stache',chisel:1,slim:1,stink:0,acne:[],w:118,shirt:{i:6,fit:118,max:400,rip:false},decor:['neon','posters','plant','shelf','tank','engine','model','chair','led','gold'],gear:['mill']});foods=[];queue=[];
+ let l=performance.now(),first=true;const f=n=>{requestAnimationFrame(f);if(!first&&(calm||n-l<30))return;const dt=Math.min(.05,(n-l)/1000);l=n;FX.t+=dt;skyTick(dt);FX.bt-=dt;if(FX.bt<0)FX.bt=rnd(5,2);FX.blink=FX.bt<.16?Math.sin(FX.bt/.16*Math.PI):0;FX.lx=Math.sin(FX.t*.5)*.6;FX.ly=Math.sin(FX.t*.37)*.2;draw();if(first){first=false;document.documentElement.dataset.ready=1}};requestAnimationFrame(f);addEventListener('resize',()=>{first=true})};
+SCENE?sceneRun():boot();document.fonts?.ready.then(()=>{room=null;place()});
 /*TEST*/
 }
 </script>
